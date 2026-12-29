@@ -30,10 +30,18 @@ Validation:
 - Sample command reads/writes through backend repository, not direct frontend SQL.
 
 ## M2 — Tasks vertical slice
-**Status:** In progress — versioned Tasks schema and migration coverage are implemented on `feature/m2-tasks-foundation`; local validation is pending.
+**Status:** In progress — Tasks schema v2 and domain/application rules are implemented on `feature/m2-tasks-foundation`; M2.2 local Rust validation is pending.
 
 Deliverables: Projects CRUD/archive, Tasks CRUD/status/priority/due date, Inbox, progress and filters.
 Validation: unit tests for progress/overdue rules; integration tests for archive and foreign keys; persistence across restart.
+
+### M2.2 — Domain & application rules
+- Add typed Project and Task models and validated ISO date values.
+- Enforce project/task lifecycle transitions, task assignment, overdue rules, and derived project progress.
+- Keep application services independent of SQLite and UI.
+- Add focused unit tests for domain invariants.
+
+**Status:** Implementation committed to `feature/m2-tasks-foundation`; local validation pending.
 
 ## M3 — Workout vertical slice
 Deliverables: Exercise library, unified history, strength session/exercise/set flows, general fitness activity flow.
