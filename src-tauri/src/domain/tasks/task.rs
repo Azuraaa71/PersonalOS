@@ -168,3 +168,65 @@ impl Task {
             && self.due_date.as_ref().is_some_and(|due_date| due_date < today_local)
     }
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn date_only_accepts_valid_calendar_dates_and_rejects_invalid_dates() {
+        assert!(DateOnly::parse("2024-02-29").is_ok());
+        assert!(DateOnly::parse("2025-02-29").is_err());
+        assert!(DateOnly::parse("2026-13-01").is_err());
+        assert!(DateOnly::parse("2026-04-31").is_err());
+        assert!(DateOnly::parse("2026-2-01").is_err());
+    }
+
+    #[test]
+    fn changing_task_status_sets_and_clears_completion_timestamp() {
+        let mut task = Task {
+            id: 1,
+            project_id: None,
+            title: "Write tests".to_owned(),
+            description: None,
+            status: TaskStatus::Todo,
+            priority: TaskPriority::Medium,
+            due_date: None,
+            completed_at: None,
+            archived_at: None,
+            created_at: "2026-12-29T09:00:00Z".to_owned(),
+            updated_at: "2026-12-29T09:00:00Z".to_owned(),
+        };
+
+        task.set_status(TaskStatus::Completed, "2026-12-29T10:00:00Z")
+            .expect("complete task");
+        assert_eq!(task.completed_at.as_deref(), Some("2026-12-29T10:00:00Z"));
+
+        task.set_status(TaskStatus::InProgress, "2026-12-29T11:00:00Z")
+            .expect("reopen task");
+        assert_eq!(task.completed_at, None);
+    }
+
+    #[test]
+    fn archived_task_must_be_restored_before_status_change() {
+        let mut task = Task {
+            id: 1,
+            project_id: None,
+            title: "Archived task".to_owned(),
+            description: None,
+            status: TaskStatus::Todo,
+            priority: TaskPriority::Medium,
+            due_date: None,
+            completed_at: None,
+            archived_at: Some("2026-12-29T10:00:00Z".to_owned()),
+            created_at: "2026-12-29T09:00:00Z".to_owned(),
+            updated_at: "2026-12-29T10:00:00Z".to_owned(),
+        };
+
+        assert_eq!(
+            task.set_status(TaskStatus::Completed, "2026-12-29T11:00:00Z"),
+            Err(TaskValidationError::TaskArchived)
+        );
+    }
+}
