@@ -75,10 +75,17 @@ pub fn validate_utc_timestamp(timestamp: &str) -> Result<(), TaskValidationError
     else {
         return Err(TaskValidationError::InvalidTimestamp);
     };
-    let (seconds, fraction) = second.split_once('.').unwrap_or((second, ""));
-    let valid_fraction = fraction.is_empty()
-        || (fraction.len() <= 9 && fraction.bytes().all(|byte| byte.is_ascii_digit()));
-    let valid_clock = hour.parse::<u32>().is_ok_and(|value| value <= 23)
+    let (seconds, fraction, has_fraction) = match second.split_once('.') {
+        Some((seconds, fraction)) => (seconds, fraction, true),
+        None => (second, "", false),
+    };
+    let valid_fraction = !has_fraction
+        || (!fraction.is_empty()
+            && fraction.len() <= 9
+            && fraction.bytes().all(|byte| byte.is_ascii_digit()));
+    let valid_width = hour.len() == 2 && minute.len() == 2 && seconds.len() == 2;
+    let valid_clock = valid_width
+        && hour.parse::<u32>().is_ok_and(|value| value <= 23)
         && minute.parse::<u32>().is_ok_and(|value| value <= 59)
         && seconds.parse::<u32>().is_ok_and(|value| value <= 59);
 
