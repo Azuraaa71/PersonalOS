@@ -1,5 +1,6 @@
 mod application;
 mod commands;
+mod domain;
 mod infrastructure;
 mod state;
 
