@@ -11,7 +11,7 @@ Deliverables: PRD, functional/non-functional requirements, system rules, logical
 Exit: product scope and default business rules accepted.
 
 ## M1 — Foundation spike and architecture finalization
-**Status:** In progress — initial scaffold, app shell, rusqlite integration, and first migration are committed; local Windows validation is pending.
+**Status:** Complete — Windows development launch, TypeScript typecheck, frontend production build, Rust unit tests, SQLite initialization, and database restart validation passed locally.
 
 Deliverables:
 - Confirm Tauri 2 + React + TypeScript toolchain on Windows.
@@ -30,6 +30,8 @@ Validation:
 - Sample command reads/writes through backend repository, not direct frontend SQL.
 
 ## M2 — Tasks vertical slice
+**Status:** In progress — versioned Tasks schema and migration coverage are implemented on `feature/m2-tasks-foundation`; local validation is pending.
+
 Deliverables: Projects CRUD/archive, Tasks CRUD/status/priority/due date, Inbox, progress and filters.
 Validation: unit tests for progress/overdue rules; integration tests for archive and foreign keys; persistence across restart.
 
