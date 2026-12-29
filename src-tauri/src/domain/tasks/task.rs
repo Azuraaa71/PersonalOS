@@ -23,16 +23,23 @@ impl DateOnly {
         if bytes.len() != 10
             || bytes[4] != b'-'
             || bytes[7] != b'-'
-            || !bytes.iter().enumerate().all(|(index, byte)| {
-                index == 4 || index == 7 || byte.is_ascii_digit()
-            })
+            || !bytes
+                .iter()
+                .enumerate()
+                .all(|(index, byte)| index == 4 || index == 7 || byte.is_ascii_digit())
         {
             return Err(TaskValidationError::InvalidDate);
         }
 
-        let year = value[0..4].parse::<u32>().map_err(|_| TaskValidationError::InvalidDate)?;
-        let month = value[5..7].parse::<u32>().map_err(|_| TaskValidationError::InvalidDate)?;
-        let day = value[8..10].parse::<u32>().map_err(|_| TaskValidationError::InvalidDate)?;
+        let year = value[0..4]
+            .parse::<u32>()
+            .map_err(|_| TaskValidationError::InvalidDate)?;
+        let month = value[5..7]
+            .parse::<u32>()
+            .map_err(|_| TaskValidationError::InvalidDate)?;
+        let day = value[8..10]
+            .parse::<u32>()
+            .map_err(|_| TaskValidationError::InvalidDate)?;
         let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
         let days_in_month = match month {
             1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
@@ -163,10 +170,12 @@ impl Task {
     pub fn is_overdue(&self, today_local: &DateOnly) -> bool {
         self.archived_at.is_none()
             && self.status != TaskStatus::Completed
-            && self.due_date.as_ref().is_some_and(|due_date| due_date < today_local)
+            && self
+                .due_date
+                .as_ref()
+                .is_some_and(|due_date| due_date < today_local)
     }
 }
-
 
 #[cfg(test)]
 mod tests {

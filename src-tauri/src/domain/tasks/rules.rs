@@ -57,14 +57,20 @@ pub fn validate_project_dates(
     start_date: Option<&DateOnly>,
     due_date: Option<&DateOnly>,
 ) -> Result<(), TaskValidationError> {
-    if start_date.zip(due_date).is_some_and(|(start, due)| due < start) {
+    if start_date
+        .zip(due_date)
+        .is_some_and(|(start, due)| due < start)
+    {
         return Err(TaskValidationError::ProjectDueBeforeStart);
     }
     Ok(())
 }
 
 pub fn validate_utc_timestamp(timestamp: &str) -> Result<(), TaskValidationError> {
-    let Some((date, time)) = timestamp.strip_suffix('Z').and_then(|value| value.split_once('T')) else {
+    let Some((date, time)) = timestamp
+        .strip_suffix('Z')
+        .and_then(|value| value.split_once('T'))
+    else {
         return Err(TaskValidationError::InvalidTimestamp);
     };
     DateOnly::parse(date.to_owned()).map_err(|_| TaskValidationError::InvalidTimestamp)?;
@@ -109,7 +115,10 @@ pub fn validate_task_assignment(
 }
 
 pub fn calculate_project_progress(tasks: &[Task]) -> ProjectProgress {
-    let active_tasks: Vec<&Task> = tasks.iter().filter(|task| task.archived_at.is_none()).collect();
+    let active_tasks: Vec<&Task> = tasks
+        .iter()
+        .filter(|task| task.archived_at.is_none())
+        .collect();
     let total_tasks = active_tasks.len() as u32;
     let completed_tasks = active_tasks
         .iter()
@@ -121,7 +130,11 @@ pub fn calculate_project_progress(tasks: &[Task]) -> ProjectProgress {
         ((completed_tasks * 100) / total_tasks) as u8
     };
 
-    ProjectProgress { completed_tasks, total_tasks, percentage }
+    ProjectProgress {
+        completed_tasks,
+        total_tasks,
+        percentage,
+    }
 }
 
 #[cfg(test)]
@@ -195,5 +208,4 @@ mod tests {
         assert!(validate_utc_timestamp("2026-12-29T25:30:45Z").is_err());
         assert!(validate_utc_timestamp("2026-12-29T10:30:45+07:00").is_err());
     }
-
 }

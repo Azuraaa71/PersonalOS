@@ -1,0 +1,20 @@
+
+# Normalize text files to LF in the repository
+* text=auto eol=lf
+
+# Rust source and configuration
+*.rs text eol=lf
+*.toml text eol=lf
+*.sql text eol=lf
+
+# Frontend source
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+
+# Documentation
+*.md text eol=lf

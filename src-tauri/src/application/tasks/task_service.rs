@@ -77,7 +77,8 @@ mod tests {
     #[test]
     fn completed_tasks_are_not_overdue() {
         let mut task = task();
-        task.set_status(TaskStatus::Completed, "2026-12-29T10:00:00Z").expect("complete");
+        task.set_status(TaskStatus::Completed, "2026-12-29T10:00:00Z")
+            .expect("complete");
         let today = DateOnly::parse("2026-12-29").expect("today");
         assert!(!task_is_overdue(&task, &today));
     }

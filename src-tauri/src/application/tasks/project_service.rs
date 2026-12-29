@@ -1,6 +1,6 @@
 use crate::domain::tasks::{
-    calculate_project_progress, validate_project_dates, validate_project_name,
-    Project, ProjectProgress, Task, TaskValidationError,
+    calculate_project_progress, validate_project_dates, validate_project_name, Project,
+    ProjectProgress, Task, TaskValidationError,
 };
 
 pub fn validate_new_project(
@@ -23,17 +23,14 @@ pub fn archive_project(
     project.archive(archived_at)
 }
 
-pub fn restore_project(
-    project: &mut Project,
-    updated_at: &str,
-) -> Result<(), TaskValidationError> {
+pub fn restore_project(project: &mut Project, updated_at: &str) -> Result<(), TaskValidationError> {
     project.restore(updated_at)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::tasks::{ProjectStatus};
+    use crate::domain::tasks::ProjectStatus;
 
     fn project() -> Project {
         Project {
