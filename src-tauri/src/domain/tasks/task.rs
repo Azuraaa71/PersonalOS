@@ -1,10 +1,20 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{validate_task_description, validate_task_title, validate_utc_timestamp, TaskValidationError};
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(transparent)]
 pub struct DateOnly(String);
+
+impl<'de> Deserialize<'de> for DateOnly {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        Self::parse(value).map_err(serde::de::Error::custom)
+    }
+}
 
 impl DateOnly {
     pub fn parse(value: impl Into<String>) -> Result<Self, TaskValidationError> {
@@ -111,6 +121,8 @@ impl Task {
         if let Some(timestamp) = self.archived_at.as_deref() {
             validate_utc_timestamp(timestamp)?;
         }
+        validate_utc_timestamp(&self.created_at)?;
+        validate_utc_timestamp(&self.updated_at)?;
         Ok(())
     }
 
@@ -120,6 +132,9 @@ impl Task {
         changed_at: &str,
     ) -> Result<(), TaskValidationError> {
         validate_utc_timestamp(changed_at)?;
+        if self.archived_at.is_some() {
+            return Err(TaskValidationError::TaskArchived);
+        }
         self.status = status;
         self.completed_at = if status == TaskStatus::Completed {
             Some(changed_at.to_owned())
