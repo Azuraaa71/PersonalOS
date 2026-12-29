@@ -123,4 +123,66 @@ mod tests {
                 if version == LATEST_SCHEMA_VERSION + 1
         ));
     }
+
+    #[test]
+    fn allows_inbox_tasks_and_enforces_task_constraints() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("tasks-constraints.sqlite");
+        let mut connection = open_connection(&path).expect("open database");
+        run_migrations(&mut connection).expect("run migrations");
+
+        connection.execute(
+            "INSERT INTO tasks (title, status, priority) VALUES ('Inbox task', 'todo', 'high')",
+            [],
+        ).expect("insert unassigned inbox task");
+
+        let inbox_count: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM tasks WHERE project_id IS NULL AND archived_at IS NULL",
+            [],
+            |row| row.get(0),
+        ).expect("count inbox tasks");
+        assert_eq!(inbox_count, 1);
+
+        assert!(connection.execute("INSERT INTO tasks (title) VALUES ('   ')", []).is_err());
+        assert!(connection.execute(
+            "INSERT INTO tasks (title, status) VALUES ('Invalid task', 'blocked')",
+            [],
+        ).is_err());
+        assert!(connection.execute(
+            "INSERT INTO tasks (title, status) VALUES ('Incomplete completion', 'completed')",
+            [],
+        ).is_err());
+    }
+
+    #[test]
+    fn project_archive_preserves_tasks_and_prevents_project_deletion() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("project-archive.sqlite");
+        let mut connection = open_connection(&path).expect("open database");
+        run_migrations(&mut connection).expect("run migrations");
+
+        connection.execute("INSERT INTO projects (name) VALUES ('Archived project')", [])
+            .expect("insert project");
+        let project_id = connection.last_insert_rowid();
+
+        connection.execute(
+            "INSERT INTO tasks (project_id, title) VALUES (?1, 'Retained task')",
+            [project_id],
+        ).expect("insert project task");
+
+        connection.execute(
+            "UPDATE projects SET status = 'archived', archived_at = '2026-12-29T00:00:00Z' WHERE id = ?1",
+            [project_id],
+        ).expect("archive project");
+
+        let retained_tasks: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM tasks WHERE project_id = ?1",
+            [project_id],
+            |row| row.get(0),
+        ).expect("count retained tasks");
+        assert_eq!(retained_tasks, 1);
+
+        assert!(connection.execute("DELETE FROM projects WHERE id = ?1", [project_id]).is_err());
+    }
+
 }
