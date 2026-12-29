@@ -107,7 +107,6 @@ pub struct Task {
 impl Task {
     pub fn validate(&self) -> Result<(), TaskValidationError> {
         validate_task_title(&self.title)?;
-        validate_task_description(self.description.as_deref())?;
         if self.id <= 0 || self.project_id.is_some_and(|id| id <= 0) {
             return Err(TaskValidationError::InvalidId);
         }
