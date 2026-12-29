@@ -1,0 +1,158 @@
+use thiserror::Error;
+
+use super::{DateOnly, ProjectStatus, Task};
+
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
+pub enum TaskValidationError {
+    #[error("A project name is required.")]
+    EmptyProjectName,
+    #[error("A task title is required.")]
+    EmptyTaskTitle,
+    #[error("The description is too long.")]
+    DescriptionTooLong,
+    #[error("The identifier must be a positive integer.")]
+    InvalidId,
+    #[error("The date must be a valid ISO date (YYYY-MM-DD).")]
+    InvalidDate,
+    #[error("The project due date cannot be earlier than its start date.")]
+    ProjectDueBeforeStart,
+    #[error("The timestamp must be a non-empty UTC timestamp ending in Z.")]
+    InvalidTimestamp,
+    #[error("The project archive state is inconsistent.")]
+    InvalidArchiveState,
+    #[error("The task completion state is inconsistent.")]
+    InvalidCompletionState,
+    #[error("The selected project does not exist.")]
+    ProjectNotFound,
+    #[error("New tasks cannot be assigned to an archived project.")]
+    ArchivedProject,
+    #[error("The project is not archived.")]
+    ProjectNotArchived,
+    #[error("The task is not archived.")]
+    TaskNotArchived,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProjectProgress {
+    pub completed_tasks: u32,
+    pub total_tasks: u32,
+    pub percentage: u8,
+}
+
+pub fn validate_project_name(name: &str) -> Result<(), TaskValidationError> {
+    if name.trim().is_empty() {
+        return Err(TaskValidationError::EmptyProjectName);
+    }
+    Ok(())
+}
+
+pub fn validate_task_title(title: &str) -> Result<(), TaskValidationError> {
+    if title.trim().is_empty() {
+        return Err(TaskValidationError::EmptyTaskTitle);
+    }
+    Ok(())
+}
+
+pub fn validate_task_description(description: Option<&str>) -> Result<(), TaskValidationError> {
+    if description.is_some_and(|value| value.chars().count() > 10_000) {
+        return Err(TaskValidationError::DescriptionTooLong);
+    }
+    Ok(())
+}
+
+pub fn validate_project_dates(
+    start_date: Option<&DateOnly>,
+    due_date: Option<&DateOnly>,
+) -> Result<(), TaskValidationError> {
+    if start_date.zip(due_date).is_some_and(|(start, due)| due < start) {
+        return Err(TaskValidationError::ProjectDueBeforeStart);
+    }
+    Ok(())
+}
+
+pub fn validate_utc_timestamp(timestamp: &str) -> Result<(), TaskValidationError> {
+    if timestamp.trim().is_empty() || !timestamp.ends_with('Z') {
+        return Err(TaskValidationError::InvalidTimestamp);
+    }
+    Ok(())
+}
+
+pub fn validate_task_assignment(
+    project_id: Option<i64>,
+    project_status: Option<ProjectStatus>,
+) -> Result<(), TaskValidationError> {
+    match (project_id, project_status) {
+        (None, None) => Ok(()),
+        (Some(id), Some(status)) if id > 0 && status != ProjectStatus::Archived => Ok(()),
+        (Some(_), None) => Err(TaskValidationError::ProjectNotFound),
+        (Some(_), Some(ProjectStatus::Archived)) => Err(TaskValidationError::ArchivedProject),
+        _ => Err(TaskValidationError::InvalidId),
+    }
+}
+
+pub fn calculate_project_progress(tasks: &[Task]) -> ProjectProgress {
+    let active_tasks: Vec<&Task> = tasks.iter().filter(|task| task.archived_at.is_none()).collect();
+    let total_tasks = active_tasks.len() as u32;
+    let completed_tasks = active_tasks
+        .iter()
+        .filter(|task| task.status == super::TaskStatus::Completed)
+        .count() as u32;
+    let percentage = if total_tasks == 0 {
+        0
+    } else {
+        ((completed_tasks * 100) / total_tasks) as u8
+    };
+
+    ProjectProgress { completed_tasks, total_tasks, percentage }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::tasks::{DateOnly, Task, TaskPriority, TaskStatus};
+
+    fn task(id: i64, status: TaskStatus, archived_at: Option<&str>) -> Task {
+        Task {
+            id,
+            project_id: Some(1),
+            title: format!("Task {id}"),
+            description: None,
+            status,
+            priority: TaskPriority::Medium,
+            due_date: None,
+            completed_at: if status == TaskStatus::Completed {
+                Some("2026-12-29T10:00:00Z".to_owned())
+            } else {
+                None
+            },
+            archived_at: archived_at.map(str::to_owned),
+            created_at: "2026-12-29T09:00:00Z".to_owned(),
+            updated_at: "2026-12-29T10:00:00Z".to_owned(),
+        }
+    }
+
+    #[test]
+    fn project_progress_ignores_archived_tasks_and_handles_empty_projects() {
+        let empty = calculate_project_progress(&[]);
+        assert_eq!(empty.percentage, 0);
+
+        let progress = calculate_project_progress(&[
+            task(1, TaskStatus::Completed, None),
+            task(2, TaskStatus::Todo, None),
+            task(3, TaskStatus::Completed, Some("2026-12-29T10:00:00Z")),
+        ]);
+        assert_eq!(progress.total_tasks, 2);
+        assert_eq!(progress.completed_tasks, 1);
+        assert_eq!(progress.percentage, 50);
+    }
+
+    #[test]
+    fn project_dates_cannot_end_before_the_start() {
+        let start = DateOnly::parse("2026-12-20").expect("valid start date");
+        let due = DateOnly::parse("2026-12-19").expect("valid due date");
+        assert_eq!(
+            validate_project_dates(Some(&start), Some(&due)),
+            Err(TaskValidationError::ProjectDueBeforeStart)
+        );
+    }
+}
