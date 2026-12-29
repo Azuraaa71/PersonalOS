@@ -13,11 +13,11 @@
 | Build tooling | Vite | Frontend development/build pipeline |
 | Native backend | Rust | Tauri commands and domain/application services |
 | Database | SQLite | Embedded local relational storage |
-| Database access | SQLx or rusqlite | Repository-level access; choose one in foundation spike |
+| Database access | rusqlite 0.44 | Synchronous embedded SQLite access with a bundled SQLite engine |
 | Styling | Tailwind CSS | Consistent minimalist UI |
 | Testing | Vitest + Rust tests | Frontend and backend/domain validation |
 
-Choose exactly one SQLite library during the foundation spike. Prefer SQLx if async operations and query tooling fit; rusqlite is a simpler alternative. Do not use both.
+M1 decision: use rusqlite 0.44 with its bundled SQLite feature. This single-user local desktop application does not need an async database layer; rusqlite keeps repository operations direct and avoids depending on a system-installed SQLite library. Do not add SQLx or a second SQLite access path.
 
 Do not let React UI execute arbitrary SQL. Use typed Tauri commands and Rust services.
 
@@ -139,3 +139,12 @@ This is a target layout, not a requirement to create empty folders in advance. F
 - No direct SQL from React.
 - No duplicated derived balances/progress in database.
 - No speculative plugin system or premature generic repository/event bus.
+
+
+## 10. M1 foundation decision
+
+- SQLite access is owned exclusively by Rust infrastructure repositories through rusqlite.
+- Each operation opens a connection from the application-managed database path; every connection enables foreign keys, a busy timeout, WAL journaling, and normal synchronous mode.
+- The database lives in Tauri's application data directory, not in the repository or installation directory.
+- Ordered SQL files are applied transactionally and tracked through SQLite `PRAGMA user_version`.
+- A database with a schema version newer than the running application supports must be rejected without resetting or overwriting it.
