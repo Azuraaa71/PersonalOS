@@ -28,6 +28,7 @@ You are contributing to PersonalOS, a local-first Windows desktop application fo
 - UI components must not contain business rules or SQL.
 - React calls typed application commands; commands invoke application/domain services; repositories own persistence.
 - Domain rules must be testable without rendering UI.
+- Use rusqlite as the only SQLite access library; do not add SQLx or direct frontend SQL.
 - All schema changes use versioned SQLite migrations.
 - Enable foreign keys and appropriate indexes.
 - Financial operations must be atomic.
