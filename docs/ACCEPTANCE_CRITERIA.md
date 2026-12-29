@@ -24,10 +24,18 @@ A feature is not complete because its screen renders. It must satisfy behavior, 
 - [ ] Create and archive project.
 - [ ] Assign task to project or leave unassigned.
 - [ ] Unassigned tasks appear in Inbox.
-- [ ] Archiving project preserves all tasks.
-- [ ] Archived projects hidden from default active list.
-- [ ] Project progress handles zero tasks and completed tasks correctly.
-- [ ] Overdue count excludes completed tasks.
+- [ ] Archiving project preserves all tasks and does not silently change task project assignments.
+- [ ] Archived projects are hidden from the default active list and accessible through an archive filter.
+- [ ] Restoring a project returns it to active; a previously completed project can be explicitly marked completed again.
+- [ ] Re-archiving an archived project is rejected without changing its original archived_at timestamp.
+- [ ] A task under an archived project remains retained; it cannot be reassigned to another project until the project is restored, but can be explicitly moved to Inbox.
+- [ ] Archiving a task preserves its status and completed_at timestamp.
+- [ ] Re-archiving an archived task is rejected without changing its original archived_at timestamp.
+- [ ] Restoring a task preserves its prior status and completed_at timestamp.
+- [ ] Archived tasks cannot change status until restored.
+- [ ] Project progress handles zero tasks and completed tasks correctly, excluding archived tasks.
+- [ ] Overdue count excludes completed and archived tasks.
+- [ ] Project/task changes persist after application restart.
 
 ## 4. Finance
 - [ ] Create and deactivate accounts.
