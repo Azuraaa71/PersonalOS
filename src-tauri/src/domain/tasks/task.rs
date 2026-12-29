@@ -1,6 +1,6 @@
 use serde::{Deserialize, Deserializer, Serialize};
 
-use super::{validate_task_description, validate_task_title, validate_utc_timestamp, TaskValidationError};
+use super::{validate_task_title, validate_utc_timestamp, TaskValidationError};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(transparent)]
@@ -81,7 +81,6 @@ pub struct NewTask {
 impl NewTask {
     pub fn validate(&self) -> Result<(), TaskValidationError> {
         validate_task_title(&self.title)?;
-        validate_task_description(self.description.as_deref())?;
         if self.project_id.is_some_and(|id| id <= 0) {
             return Err(TaskValidationError::InvalidId);
         }
