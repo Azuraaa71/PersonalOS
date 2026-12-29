@@ -30,6 +30,10 @@ pub enum TaskValidationError {
     TaskNotArchived,
     #[error("Archived tasks must be restored before changing their status.")]
     TaskArchived,
+    #[error("The project is already archived.")]
+    ProjectAlreadyArchived,
+    #[error("The task is already archived.")]
+    TaskAlreadyArchived,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

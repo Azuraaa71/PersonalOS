@@ -151,9 +151,15 @@ impl Task {
     }
 
     pub fn archive(&mut self, archived_at: &str) -> Result<(), TaskValidationError> {
+        if self.archived_at.is_some() {
+            return Err(TaskValidationError::TaskAlreadyArchived);
+        }
+
         validate_utc_timestamp(archived_at)?;
+
         self.archived_at = Some(archived_at.to_owned());
         self.updated_at = archived_at.to_owned();
+
         Ok(())
     }
 
@@ -235,5 +241,62 @@ mod tests {
             task.set_status(TaskStatus::Completed, "2026-12-29T11:00:00Z"),
             Err(TaskValidationError::TaskArchived)
         );
+    }
+
+    #[test]
+    fn task_can_be_archived_once() {
+        let mut task = Task {
+            id: 1,
+            project_id: None,
+            title: "Write tests".to_owned(),
+            description: None,
+            status: TaskStatus::Todo,
+            priority: TaskPriority::Medium,
+            due_date: None,
+            completed_at: None,
+            archived_at: None,
+            created_at: "2026-12-29T09:00:00Z".to_owned(),
+            updated_at: "2026-12-29T09:00:00Z".to_owned(),
+        };
+
+        let archived_at = "2026-12-29T10:00:00Z";
+
+        task.archive(archived_at).expect("archive task");
+
+        assert_eq!(task.archived_at.as_deref(), Some(archived_at));
+        assert_eq!(task.updated_at, archived_at);
+    }
+
+    #[test]
+    fn already_archived_task_rejects_repeated_archive_without_mutation() {
+        let mut task = Task {
+            id: 1,
+            project_id: None,
+            title: "Write tests".to_owned(),
+            description: None,
+            status: TaskStatus::Todo,
+            priority: TaskPriority::Medium,
+            due_date: None,
+            completed_at: None,
+            archived_at: None,
+            created_at: "2026-12-29T09:00:00Z".to_owned(),
+            updated_at: "2026-12-29T09:00:00Z".to_owned(),
+        };
+
+        let first_archive = "2026-12-29T10:00:00Z";
+
+        task.archive(first_archive).expect("first archive");
+
+        let original_archived_at = task.archived_at.clone();
+        let original_updated_at = task.updated_at.clone();
+
+        assert_eq!(
+            task.archive("2026-12-29T11:00:00Z"),
+            Err(TaskValidationError::TaskAlreadyArchived)
+        );
+
+        assert_eq!(task.archived_at, original_archived_at);
+        assert_eq!(task.updated_at, original_updated_at);
+        assert!(task.archived_at.is_some());
     }
 }
