@@ -30,6 +30,8 @@ pub enum TaskValidationError {
     ProjectNotArchived,
     #[error("The task is not archived.")]
     TaskNotArchived,
+    #[error("Archived tasks must be restored before changing their status.")]
+    TaskArchived,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,7 +84,7 @@ pub fn validate_task_assignment(
     project_status: Option<ProjectStatus>,
 ) -> Result<(), TaskValidationError> {
     match (project_id, project_status) {
-        (None, None) => Ok(()),
+        (None, _) => Ok(()),
         (Some(id), Some(status)) if id > 0 && status != ProjectStatus::Archived => Ok(()),
         (Some(_), None) => Err(TaskValidationError::ProjectNotFound),
         (Some(_), Some(ProjectStatus::Archived)) => Err(TaskValidationError::ArchivedProject),
