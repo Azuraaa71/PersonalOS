@@ -11,6 +11,8 @@ Deliverables: PRD, functional/non-functional requirements, system rules, logical
 Exit: product scope and default business rules accepted.
 
 ## M1 — Foundation spike and architecture finalization
+**Status:** In progress — initial scaffold, app shell, rusqlite integration, and first migration are committed; local Windows validation is pending.
+
 Deliverables:
 - Confirm Tauri 2 + React + TypeScript toolchain on Windows.
 - Choose one Rust SQLite library (SQLx or rusqlite).
