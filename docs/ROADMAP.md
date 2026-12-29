@@ -5,7 +5,7 @@
 Work in small, verifiable vertical slices. Do not implement all UI screens before persistence and business rules are understood.
 
 ## M0 — Requirements baseline
-**Status:** Added to this repository.
+**Status:** Complete.
 
 Deliverables: PRD, functional/non-functional requirements, system rules, logical data model, architecture proposal, acceptance criteria.
 Exit: product scope and default business rules accepted.
@@ -15,7 +15,7 @@ Exit: product scope and default business rules accepted.
 
 Deliverables:
 - Confirm Tauri 2 + React + TypeScript toolchain on Windows.
-- Choose one Rust SQLite library (SQLx or rusqlite).
+- Choose one Rust SQLite library (rusqlite).
 - Initialize repository and app shell.
 - Confirm application data directory.
 - Implement database connection and first migration.
@@ -30,18 +30,39 @@ Validation:
 - Sample command reads/writes through backend repository, not direct frontend SQL.
 
 ## M2 — Tasks vertical slice
-**Status:** In progress — Tasks schema v2 and domain/application rules are implemented on `feature/m2-tasks-foundation`; M2.2 local Rust validation is pending.
+**Status:** In progress — M2.1 and M2.2 implementation and local Rust validation are complete. M2.3 persistence and Tauri command integration has not started.
 
 Deliverables: Projects CRUD/archive, Tasks CRUD/status/priority/due date, Inbox, progress and filters.
 Validation: unit tests for progress/overdue rules; integration tests for archive and foreign keys; persistence across restart.
 
-### M2.2 — Domain & application rules
-- Add typed Project and Task models and validated ISO date values.
-- Enforce project/task lifecycle transitions, task assignment, overdue rules, and derived project progress.
-- Keep application services independent of SQLite and UI.
-- Add focused unit tests for domain invariants.
+### M2.1 — Database foundation
+**Status:** Implemented and locally validated.
 
-**Status:** Implementation committed to `feature/m2-tasks-foundation`; local validation pending.
+- Added versioned migration `0002_tasks.sql` for `projects` and `tasks`.
+- Preserved migration `0001_initial.sql`; existing v1 databases upgrade to schema v2 without resetting metadata.
+- Added status, priority, non-empty title, date-shape, completion timestamp, and project date-range constraints.
+- Added indexes for project/status/due-date, task status/due-date, priority, and archive filtering.
+- Added migration, upgrade-preservation, archive-retention, foreign-key, Inbox, and constraint integration tests.
+- Local validation completed as part of the successful Rust test run on the M2 foundation branch.
+
+### M2.2 — Domain & application rules
+**Status:** Implemented and locally validated.
+
+- Added typed Project and Task models and validated ISO date values.
+- Enforced project/task lifecycle transitions, task assignment, overdue rules, and derived project progress.
+- Kept application services independent of SQLite and UI.
+- Added focused unit tests for domain invariants.
+- Local validation: `cargo test` — 20 passed, 0 failed. Rust formatting was applied and `cargo fmt --check` completed without formatting differences.
+- Remaining compiler warnings are primarily unused/dead-code warnings because the domain/application layer is not yet connected to persistence and Tauri commands. Reassess them during M2.3 integration.
+
+### M2.3 — Persistence & Tauri commands
+**Status:** Not started.
+
+- Implement SQLite repositories for Projects and Tasks.
+- Connect application services to repositories.
+- Add typed Tauri commands for project and task workflows.
+- Preserve domain validation and lifecycle rules at the application boundary.
+- Add repository and command-level integration tests, including persistence across restart.
 
 ## M3 — Workout vertical slice
 Deliverables: Exercise library, unified history, strength session/exercise/set flows, general fitness activity flow.
