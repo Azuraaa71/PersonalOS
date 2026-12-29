@@ -166,4 +166,27 @@ mod tests {
             Err(TaskValidationError::ProjectDueBeforeStart)
         );
     }
+
+    #[test]
+    fn task_assignment_allows_inbox_and_rejects_archived_or_missing_projects() {
+        assert!(validate_task_assignment(None, None).is_ok());
+        assert!(validate_task_assignment(None, Some(ProjectStatus::Archived)).is_ok());
+        assert_eq!(
+            validate_task_assignment(Some(9), None),
+            Err(TaskValidationError::ProjectNotFound)
+        );
+        assert_eq!(
+            validate_task_assignment(Some(9), Some(ProjectStatus::Archived)),
+            Err(TaskValidationError::ArchivedProject)
+        );
+    }
+
+    #[test]
+    fn utc_timestamps_require_a_valid_utc_date_and_clock() {
+        assert!(validate_utc_timestamp("2026-12-29T10:30:45.123Z").is_ok());
+        assert!(validate_utc_timestamp("2026-02-30T10:30:45Z").is_err());
+        assert!(validate_utc_timestamp("2026-12-29T25:30:45Z").is_err());
+        assert!(validate_utc_timestamp("2026-12-29T10:30:45+07:00").is_err());
+    }
+
 }
