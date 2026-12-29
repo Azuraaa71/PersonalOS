@@ -15,6 +15,8 @@ pub enum AppError {
     Filesystem(#[from] std::io::Error),
     #[error("Database schema version {0} is newer than this application supports.")]
     UnsupportedSchema(i64),
+    #[error("No migration is registered for schema version {0}.")]
+    MissingMigration(i64),
 }
 
 impl AppError {
@@ -25,6 +27,9 @@ impl AppError {
             }
             Self::Filesystem(_) => {
                 "PersonalOS could not access its application data directory. Check the folder permissions and try again.".to_string()
+            }
+            Self::MissingMigration(version) => {
+                format!("PersonalOS is missing the database migration for schema version {version}.")
             }
             Self::UnsupportedSchema(version) => {
                 format!("This database uses schema version {version}, which this application does not support. Do not delete the database; update PersonalOS or restore a compatible backup.")
