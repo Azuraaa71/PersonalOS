@@ -82,8 +82,8 @@ The first Rust build downloads and compiles dependencies, including the bundled 
 ## Current implementation status
 
 - [x] M0 — Requirements baseline.
-- [ ] M1 — Foundation spike (scaffold and first database migration committed; local Windows validation pending).
-- [ ] M2 — Tasks vertical slice.
+- [x] M1 — Foundation spike (Windows development launch, TypeScript typecheck, frontend production build, Rust tests, SQLite initialization, and restart validation passed locally).
+- [ ] M2 — Tasks vertical slice (M2.1 database foundation and M2.2 domain/application rules implemented and locally validated; M2.3 persistence and Tauri command integration in progress).
 - [ ] M3 — Workout vertical slice.
 - [ ] M4 — Finance vertical slice.
 - [ ] M5 — Dashboard and analytics.
