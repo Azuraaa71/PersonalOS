@@ -67,6 +67,6 @@ mod tests {
         assert_eq!(status.app_version, "0.1.0");
         assert_eq!(status.schema_version, 1);
         assert!(status.last_started_at_epoch_seconds > 0);
-        assert_eq!(status.database_path, path.to_string_lossy());
+        assert_eq!(status.database_path, path.to_string_lossy().into_owned());
     }
 }
