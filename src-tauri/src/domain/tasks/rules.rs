@@ -8,8 +8,6 @@ pub enum TaskValidationError {
     EmptyProjectName,
     #[error("A task title is required.")]
     EmptyTaskTitle,
-    #[error("The description is too long.")]
-    DescriptionTooLong,
     #[error("The identifier must be a positive integer.")]
     InvalidId,
     #[error("The date must be a valid ISO date (YYYY-MM-DD).")]
@@ -55,13 +53,6 @@ pub fn validate_task_title(title: &str) -> Result<(), TaskValidationError> {
     Ok(())
 }
 
-pub fn validate_task_description(description: Option<&str>) -> Result<(), TaskValidationError> {
-    if description.is_some_and(|value| value.chars().count() > 10_000) {
-        return Err(TaskValidationError::DescriptionTooLong);
-    }
-    Ok(())
-}
-
 pub fn validate_project_dates(
     start_date: Option<&DateOnly>,
     due_date: Option<&DateOnly>,
@@ -73,7 +64,25 @@ pub fn validate_project_dates(
 }
 
 pub fn validate_utc_timestamp(timestamp: &str) -> Result<(), TaskValidationError> {
-    if timestamp.trim().is_empty() || !timestamp.ends_with('Z') {
+    let Some((date, time)) = timestamp.strip_suffix('Z').and_then(|value| value.split_once('T')) else {
+        return Err(TaskValidationError::InvalidTimestamp);
+    };
+    DateOnly::parse(date.to_owned()).map_err(|_| TaskValidationError::InvalidTimestamp)?;
+
+    let mut parts = time.split(':');
+    let (Some(hour), Some(minute), Some(second), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return Err(TaskValidationError::InvalidTimestamp);
+    };
+    let (seconds, fraction) = second.split_once('.').unwrap_or((second, ""));
+    let valid_fraction = fraction.is_empty()
+        || (fraction.len() <= 9 && fraction.bytes().all(|byte| byte.is_ascii_digit()));
+    let valid_clock = hour.parse::<u32>().is_ok_and(|value| value <= 23)
+        && minute.parse::<u32>().is_ok_and(|value| value <= 59)
+        && seconds.parse::<u32>().is_ok_and(|value| value <= 59);
+
+    if !valid_clock || !valid_fraction {
         return Err(TaskValidationError::InvalidTimestamp);
     }
     Ok(())
