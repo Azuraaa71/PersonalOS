@@ -162,6 +162,12 @@ mod tests {
             .is_err());
         assert!(connection
             .execute(
+                "INSERT INTO tasks (title, priority) VALUES ('Invalid priority', 'urgent')",
+                [],
+            )
+            .is_err());
+        assert!(connection
+            .execute(
                 "INSERT INTO tasks (title, status) VALUES ('Incomplete completion', 'completed')",
                 [],
             )
