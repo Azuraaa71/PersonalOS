@@ -34,6 +34,11 @@ impl Project {
         if (self.status == ProjectStatus::Archived) != self.archived_at.is_some() {
             return Err(TaskValidationError::InvalidArchiveState);
         }
+        if let Some(timestamp) = self.archived_at.as_deref() {
+            super::validate_utc_timestamp(timestamp)?;
+        }
+        super::validate_utc_timestamp(&self.created_at)?;
+        super::validate_utc_timestamp(&self.updated_at)?;
         Ok(())
     }
 
