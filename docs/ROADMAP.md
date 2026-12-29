@@ -30,7 +30,7 @@ Validation:
 - Sample command reads/writes through backend repository, not direct frontend SQL.
 
 ## M2 — Tasks vertical slice
-**Status:** In progress — M2.1 and M2.2 implementation and local Rust validation are complete. M2.3 persistence and Tauri command integration has not started.
+**Status:** In progress — M2.1 and M2.2 are complete. M2.3.1 repository contracts are implemented and reviewed; Windows validation of the final error-mapping test is pending. M2.3.2 persistence implementation has not started.
 
 Deliverables: Projects CRUD/archive, Tasks CRUD/status/priority/due date, Inbox, progress and filters.
 Validation: unit tests for progress/overdue rules; integration tests for archive and foreign keys; persistence across restart.
@@ -56,13 +56,27 @@ Validation: unit tests for progress/overdue rules; integration tests for archive
 - Remaining compiler warnings are primarily unused/dead-code warnings because the domain/application layer is not yet connected to persistence and Tauri commands. Reassess them during M2.3 integration.
 
 ### M2.3 — Persistence & Tauri commands
-**Status:** Not started.
+**Status:** In progress — M2.3.1 repository contracts and application error boundaries drafted; local Rust validation is pending. No SQLite repository implementation or Tauri Tasks commands have been added yet.
 
+#### M2.3.1 — Repository contracts
+**Implementation status:** Complete; final Windows validation pending.
+
+- Added application-owned create input and project/task query filter types.
+- Added feature-specific `ProjectRepository` and `TaskRepository` ports.
+- Defined typed repository and application error boundaries without introducing a rusqlite dependency into application code.
+- Specified default archived-record filtering, including the precedence rule: `include_archived = false` excludes archived rows even when the status filter requests `Archived`; with `include_archived = true`, the optional status filter applies normally.
+- Specified distinct Inbox/project task scopes and atomic project-state checks for task writes to close validation/persistence races.
+- Mapped a related archived-project repository rejection to the domain `ArchivedProject` validation error and added a focused unit test.
+- Initial local validation before the final mapping test: 29 tests passed, 0 failed. Re-run Windows validation after this final test; expected total is 30 tests.
+- Exit: compile and unit tests pass; contract review confirms application/domain ownership and infrastructure boundaries.
+
+#### Remaining M2.3 work
 - Implement SQLite repositories for Projects and Tasks.
-- Connect application services to repositories.
+- Connect application services to repositories as complete use cases.
 - Add typed Tauri commands for project and task workflows.
 - Preserve domain validation and lifecycle rules at the application boundary.
 - Add repository and command-level integration tests, including persistence across restart.
+- Complete final QA and update this roadmap as each work package exits.
 
 ## M3 — Workout vertical slice
 Deliverables: Exercise library, unified history, strength session/exercise/set flows, general fitness activity flow.
