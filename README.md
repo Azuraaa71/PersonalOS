@@ -5,6 +5,7 @@
 > Product specification baseline: v0.3 (2026-12-29)
 
 ## Product direction
+
 PersonalOS combines Workout (general fitness and strength training), project-based Tasks, and Finance (accounts, transactions, transfers, categories, and flexible-period budgets). Dashboard provides daily and weekly summaries.
 
 ## Product decisions
@@ -24,7 +25,27 @@ PersonalOS combines Workout (general fitness and strength training), project-bas
 | Default currency | IDR; one base currency in MVP |
 | Cloud sync | Out of MVP |
 
-## Documents
+## Technology baseline
+
+- Tauri 2 desktop runtime
+- React + TypeScript + Vite frontend
+- Rust application/backend layer
+- SQLite through **rusqlite** (bundled SQLite)
+- Tailwind CSS
+- Frontend type-check/build and Rust unit tests
+
+### Architecture decisions
+
+- Modular monolith with presentation, application, domain, and infrastructure boundaries.
+- React invokes typed Tauri commands; it never executes SQL directly.
+- Rust application services coordinate domain behavior and repositories.
+- SQLite schema changes are versioned migrations.
+- SQLite foreign keys are enabled for every connection.
+- Financial values will use integer rupiah, never floating point.
+- Core features remain local and offline; no cloud, telemetry, or external integrations in MVP.
+
+## Repository documents
+
 - [AI_CONTEXT.md](AI_CONTEXT.md) — instructions for AI coding assistants.
 - [docs/PRD.md](docs/PRD.md) — product vision, goals, and scope.
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — functional and non-functional requirements.
@@ -34,14 +55,38 @@ PersonalOS combines Workout (general fitness and strength training), project-bas
 - [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) — MVP completion criteria.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — implementation milestones.
 
-## MVP principles
-- Core features work offline.
-- One SQLite database; domain modules own their business rules.
-- UI must not issue SQL directly.
-- Financial writes must be atomic and validated.
-- Database changes use versioned migrations.
-- Preserve user data by default; archive rather than destructive cascade-delete.
-- Build incrementally and test each domain before dashboard integration.
+## Development prerequisites (Windows)
 
-## Current status
-Requirements baseline only. The application itself has not been implemented yet.
+- Node.js 20.19+ or a compatible newer LTS release.
+- Rust stable toolchain.
+- Microsoft C++ Build Tools with the **Desktop development with C++** workload.
+- Microsoft Edge WebView2 Runtime (normally present on supported Windows 10/11 installations).
+
+### Install and run
+
+```powershell
+npm install
+npm run tauri dev
+```
+
+### Validate
+
+```powershell
+npm run typecheck
+npm run build
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+The first Rust build downloads and compiles dependencies, including the bundled SQLite library. It may take longer than subsequent builds.
+
+## Current implementation status
+
+- [x] M0 — Requirements baseline.
+- [ ] M1 — Foundation spike (scaffold and first database migration committed; local Windows validation pending).
+- [ ] M2 — Tasks vertical slice.
+- [ ] M3 — Workout vertical slice.
+- [ ] M4 — Finance vertical slice.
+- [ ] M5 — Dashboard and analytics.
+- [ ] M6 — Data management and stabilization.
+
+The module pages currently act as navigation placeholders. No task, workout, or finance records are fabricated or persisted yet.
