@@ -15,3 +15,22 @@ pub fn open_connection(path: &Path) -> Result<Connection, AppError> {
 
     Ok(connection)
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn enables_foreign_key_enforcement_on_each_connection() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("foreign-keys.sqlite");
+        let connection = open_connection(&path).expect("open database");
+
+        let foreign_keys_enabled: i64 = connection
+            .pragma_query_value(None, "foreign_keys", |row| row.get(0))
+            .expect("read foreign key setting");
+
+        assert_eq!(foreign_keys_enabled, 1);
+    }
+}
