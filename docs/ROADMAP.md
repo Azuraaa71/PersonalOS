@@ -11,7 +11,7 @@ Deliverables: PRD, functional/non-functional requirements, system rules, logical
 Exit: product scope and default business rules accepted.
 
 ## M1 — Foundation spike and architecture finalization
-**Status:** In progress — initial scaffold, app shell, rusqlite integration, and first migration are committed; local Windows validation is pending.
+**Status:** Complete — desktop shell, rusqlite integration, versioned migrations, typed command example, and local Windows validation completed.
 
 Deliverables:
 - Confirm Tauri 2 + React + TypeScript toolchain on Windows.
@@ -30,8 +30,18 @@ Validation:
 - Sample command reads/writes through backend repository, not direct frontend SQL.
 
 ## M2 — Tasks vertical slice
+**Status:** In progress — M2.1 database foundation implemented on `feature/m2.1-tasks-database`; local validation pending.
+
 Deliverables: Projects CRUD/archive, Tasks CRUD/status/priority/due date, Inbox, progress and filters.
 Validation: unit tests for progress/overdue rules; integration tests for archive and foreign keys; persistence across restart.
+
+### M2.1 — Database foundation
+- Added versioned migration `0002_tasks.sql` for `projects` and `tasks`.
+- Preserved migration `0001_initial.sql`; existing v1 databases upgrade to schema v2 without resetting metadata.
+- Added status, priority, non-empty title, date-shape, completion timestamp, and project date-range constraints.
+- Added indexes for project/status/due-date, task status/due-date, priority, and archive filtering.
+- Added migration, upgrade-preservation, archive-retention, foreign-key, and constraint integration tests.
+- **Pending:** run `cargo test` and the Windows desktop smoke test locally before considering M2.1 complete.
 
 ## M3 — Workout vertical slice
 Deliverables: Exercise library, unified history, strength session/exercise/set flows, general fitness activity flow.
