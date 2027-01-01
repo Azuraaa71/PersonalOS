@@ -16,7 +16,6 @@ pub fn open_connection(path: &Path) -> Result<Connection, AppError> {
     Ok(connection)
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;

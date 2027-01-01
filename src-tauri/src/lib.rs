@@ -1,5 +1,6 @@
 mod application;
 mod commands;
+mod domain;
 mod infrastructure;
 mod state;
 
@@ -20,9 +21,7 @@ pub fn run() {
             app.manage(AppState::new(database_path));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            commands::app::get_app_status
-        ])
+        .invoke_handler(tauri::generate_handler![commands::app::get_app_status])
         .run(tauri::generate_context!())
         .expect("error while running PersonalOS");
 }

@@ -44,23 +44,38 @@ This is the source of truth for MVP behavior. If UI copy conflicts with these ru
 - Unassigned tasks appear in Inbox.
 - New tasks cannot be assigned to archived projects.
 - Existing tasks remain visible when their project is archived.
+- A task attached to an archived project cannot be reassigned directly to another project while the source project remains archived. The user must first restore the project or explicitly move the task to Inbox.
+- Moving a task to Inbox is an explicit reassignment; archiving a project never silently changes task project_id values.
 
 ### Progress
 - Project progress = completed non-archived tasks / all non-archived tasks.
 - If there are zero non-archived tasks, progress is 0%.
 - Project completion is user-controlled, not automatically set solely by progress.
 
-### Archive behavior
-- Archiving a project preserves the project and its tasks.
-- Archived projects are hidden by default but accessible with archive filter.
-- Tasks under archived projects remain retained. Reassignment requires restoring the project or explicitly moving the task to Inbox.
+### Archive and restore behavior
+- Archiving a project preserves the project and all its tasks; it does not archive child tasks automatically.
+- A project can only transition to archived from active or completed. Attempting to archive an already archived project is rejected and must not change archived_at.
+- Restoring a project always returns it to active. This is intentional: project completion is user-controlled, and restoration reopens the project for work. If it was completed before archival, the user may explicitly mark it completed again.
+- Archived projects are hidden by default but accessible with an archive filter.
+- Task archive is independent from project archive. Archiving a task preserves its status and completion timestamp.
+- A task can only transition to archived once. Attempting to archive an already archived task is rejected and must not change archived_at.
+- Restoring a task clears archived_at and preserves its prior task status and completed_at.
+- Archived tasks cannot change status until restored.
 - Permanent project deletion is out of MVP.
 - Task deletion requires confirmation; archive/soft-delete is preferred if retaining history.
 
 ### Dates
 - Due dates are optional.
-- Overdue means due date is before today's local date and task is not completed.
+- Overdue means due date is before today's local date and task is not completed or archived.
 - Completed tasks may retain due dates.
+
+### Application and persistence invariants
+- Application services own use-case orchestration: load records, validate related-record state, invoke domain transitions, persist changes, and return application DTOs.
+- Domain types and rules must not depend on Tauri, rusqlite, SQLite rows, or frontend DTOs.
+- Repository operations map between database records and domain types; repositories do not own business lifecycle policy.
+- Project/task writes must persist the domain transition atomically. Multi-record operations, if introduced, must use one SQLite transaction.
+- Missing records, invalid domain transitions, and database failures must remain distinguishable in typed application errors before being mapped to safe command errors.
+- Project progress and overdue state are derived values; do not persist duplicate copies.
 
 ## 4. Finance rules
 
